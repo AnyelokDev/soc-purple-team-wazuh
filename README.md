@@ -80,7 +80,8 @@ panel no consulta al modelo: todo lo que muestra sale de `alerts.json`.
 - Amazon Linux con **Wazuh manager 4.14.7** instalado y corriendo.
 - **Python 3.9+** (solo librería estándar, sin dependencias).
 - El usuario que arranca el panel debe poder `sudo -n tail` sobre `alerts.json`.
-- Puerto **8080/TCP** abierto en el grupo de seguridad para el navegador.
+- Puerto **8080/TCP** abierto en el grupo de seguridad **solo para tu IP** (`TU_IP/32`), nunca
+  para `0.0.0.0/0`. Con el túnel SSH de más abajo no hace falta abrirlo.
 
 ## Montaje y arranque
 
@@ -108,6 +109,26 @@ cd dashboard
 
 Abre `http://TU_IP_EC2:8080` (o la IP pública de tu EC2) en el navegador.
 Debe indicar "en vivo" arriba a la derecha.
+
+> ⚠️ **El panel no tiene autenticación.** Por defecto escucha en todas las interfaces
+> (`0.0.0.0`) y muestra alertas reales, con IPs de origen y nombres de usuario: cualquiera
+> que alcance el puerto 8080 puede verlas. Es una herramienta de demo, no de producción.
+
+**Opción recomendada: túnel SSH, sin abrir el 8080.** En la EC2, haz que el panel escuche
+solo en local:
+
+```bash
+HOST=127.0.0.1 ./run.sh restart
+```
+
+Y desde tu equipo:
+
+```bash
+ssh -L 8080:127.0.0.1:8080 ec2-user@TU_IP_EC2
+```
+
+Con el túnel abierto, el panel queda en `http://localhost:8080`. Al terminar la demo,
+detenlo con `./run.sh stop`.
 
 ### 3. (Opcional) Activar auto-bloqueo
 
